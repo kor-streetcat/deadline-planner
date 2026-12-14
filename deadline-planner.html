@@ -2160,7 +2160,7 @@ let listSortDir = 1; // 1 오름차순, -1 내림차순
 const expandedIds = new Set(); // 표에서 상세가 펼쳐진 항목
 let peekId = null; // 오른쪽 상세 패널에 열려 있는 항목 id
 let theme = ''; // '' 자동 | 'light' | 'dark'
-const APP_VERSION = 'v123';
+const APP_VERSION = 'v124';
 window.plannerReadyPromise = new Promise(resolve => { window.__plannerResolve = resolve; });
 
 const EMPTY_SVGS = {
@@ -6559,7 +6559,9 @@ function bindPeekControls(body, it) {
   const q = (sel) => body.querySelector(sel);
   const repaint = () => { if (peekId === it.id) renderPeek(); };
   // 날짜: 회색 버튼 → 펼치는 달력 → 고르면 숨긴 날짜 칸에 change
-  const cap = q('.pk-date-cap'), pick = q('.pk-picker'), dateIn = q('.peek-date');
+  // 여러 날이면 위에 시작일 달력(.pk-start-picker)이 먼저 있어서 '.pk-picker'만으로 찾으면 그걸 잡는다. 그러면 종료 버튼과 시작 버튼이
+  // 한 칸을 같이 써서 시작일을 눌러도 종료일이 바뀌고 '시작일은 종료일보다…' 안내가 떴다(v124 고침). 종료(마감) 달력만 집는다.
+  const cap = q('.pk-date-cap'), pick = q('.pk-picker:not(.pk-start-picker)'), dateIn = q('.peek-date');
   let base = new Date(...it.dueDate.split('-').map((n, i) => i === 1 ? n - 1 : +n));
   const drawPick = () => { pick.firstElementChild.innerHTML = pkPickerHtml(it, base); };
   cap.addEventListener('click', () => {
